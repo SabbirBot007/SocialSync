@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialSync — Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --border: #1e1e1e;
+            --accent: #e8ff47;
+            --text: #f0f0f0;
+            --muted: #555;
+            --error: #ff4d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,10,10,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+        .nav-brand span { color: var(--accent); }
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+        .nav-user { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); padding: 8px 12px; }
+
+        .layout {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 36px;
+            margin-bottom: 32px;
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #000;
+            margin-bottom: 20px;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .profile-username {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+
+        .profile-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .meta-item {}
+
+        .meta-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 24px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 2px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Posts */
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .post-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 16px;
+            animation: fadeUp 0.4s ease forwards;
+            transition: border-color 0.2s;
+        }
+
+        .post-card:hover { border-color: #333; }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .post-time {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .post-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 16px;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .post-stat {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .post-stat span {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover { color: var(--error); }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">Social<span>Sync</span></div>
+    <div class="nav-links">
+        <span class="nav-user" id="nav-user"></span>
+        <a href="feed.html" class="nav-btn">Feed</a>
+        <a href="friends.html" class="nav-btn">Friends</a>
+        <a href="profile.html" class="nav-btn active">Profile</a>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="layout">
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-avatar" id="avatar"></div>
+        <div class="profile-name" id="profile-name">Loading...</div>
+        <div class="profile-username" id="profile-username"></div>
+
+        <div class="profile-meta" id="profile-meta"></div>
+
+        <div class="stats-row">
+            <div class="stat">
+                <div class="stat-number" id="stat-posts">0</div>
+                <div class="stat-label">Posts</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="stat-friends">0</div>
+                <div class="stat-label">Friends</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts -->
+    <div class="section-label">Your Posts</div>
+    <div id="posts-list"></div>
+
+</div>
+
+<script>
+    const API = 'http://localhost:3000';
+    const user = JSON.parse(localStorage.getItem('user'));
+
+    if (!user) window.location.href = 'login.html';
+
+    document.getElementById('nav-user').textContent = `@${user.userName}`;
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function timeAgo(dateStr) {
+        const diff = (Date.now() - new Date(dateStr)) / 1000;
+        if (diff < 60) return 'just now';
+        if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+        return `${Math.floor(diff/86400)}d ago`;
+    }
+
+    function calculateAge(dob) {
+        const diff = Date.now() - new Date(dob).getTime();
+        return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+    }
+
+    async function loadProfile() {
+        const res = await fetch(`${API}/users/${user.userID}`);
+        const profile = await res.json();
+
+        document.getElementById('avatar').textContent = profile.firstName[0].toUpperCase();
+        document.getElementById('profile-name').textContent = `${profile.firstName} ${profile.lastName}`;
+        document.getElementById('profile-username').textContent = `@${profile.userName}`;
+
+        document.getElementById('profile-meta').innerHTML = `
+            <div class="meta-item">
+                <div class="meta-label">Age</div>
+                <div class="meta-value">${calculateAge(profile.dateOfBirth)} years</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Location</div>
+                <div class="meta-value">${profile.address}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Email</div>
+                <div class="meta-value">${profile.email || '—'}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Phone</div>
+                <div class="meta-value">${profile.phone || '—'}</div>
+            </div>
+        `;
+    }
+
+    async function loadPosts() {
+        const res = await fetch(`${API}/posts/user/${user.userID}`);
+        const posts = await res.json();
+        const list = document.getElementById('posts-list');
+
+        document.getElementById('stat-posts').textContent = posts.length;
+
+        if (posts.length === 0) {
+            list.innerHTML = '<div class="empty">You haven\'t posted anything yet.</div>';
+            return;
+        }
+
+        list.innerHTML = posts.map(post => `
+            <div class="post-card" id="post-${post.postID}">
+                <div class="post-header">
+                    <span class="post-time">${timeAgo(post.postTime)}</span>
+                    <button class="delete-btn" onclick="deletePost(${post.postID})">delete</button>
+                </div>
+                <div class="post-content">${post.content}</div>
+                <div class="post-stats">
+                    <div class="post-stat">↑ <span>${post.likeCount}</span> likes</div>
+                    <div class="post-stat">↓ <span>${post.dislikeCount}</span> dislikes</div>
+                    <div class="post-stat">💬 <span>${post.commentCount}</span> comments</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function loadFriendCount() {
+        const res = await fetch(`${API}/friends/${user.userID}`);
+        const friends = await res.json();
+        document.getElementById('stat-friends').textContent = friends.length;
+    }
+
+    async function deletePost(postID) {
+        if (!confirm('Delete this post?')) return;
+        await fetch(`${API}/posts/${postID}`, { method: 'DELETE' });
+        document.getElementById(`post-${postID}`).remove();
+        await loadPosts();
+    }
+
+    // Init
+    loadProfile();
+    loadPosts();
+    loadFriendCount();
+</script>
+</body>
+</html>

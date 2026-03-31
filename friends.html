@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialSync — Friends</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --border: #1e1e1e;
+            --accent: #e8ff47;
+            --text: #f0f0f0;
+            --muted: #555;
+            --error: #ff4d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,10,10,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+        .nav-brand span { color: var(--accent); }
+
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+
+        .nav-user { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); padding: 8px 12px; }
+
+        .layout {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 16px;
+            margin-top: 32px;
+        }
+
+        .section-label:first-child { margin-top: 0; }
+
+        .card-list {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .list-item {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: fadeUp 0.3s ease forwards;
+        }
+
+        .list-item:last-child { border-bottom: none; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-info { flex: 1; }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .user-username {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .user-meta {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .actions { display: flex; gap: 8px; }
+
+        .btn-accept {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 2px;
+            padding: 8px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-accept:hover { opacity: 0.85; }
+
+        .btn-reject {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 2px;
+            padding: 8px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reject:hover { border-color: var(--error); color: var(--error); }
+
+        .btn-unfriend {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 2px;
+            padding: 8px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-unfriend:hover { border-color: var(--error); color: var(--error); }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #000;
+            border-radius: 2px;
+            padding: 2px 8px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">Social<span>Sync</span></div>
+    <div class="nav-links">
+        <span class="nav-user" id="nav-user"></span>
+        <a href="feed.html" class="nav-btn">Feed</a>
+        <a href="friends.html" class="nav-btn active">Friends</a>
+        <a href="profile.html" class="nav-btn">Profile</a>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="layout">
+
+    <!-- Friend Requests -->
+    <div class="section-label">
+        Friend Requests <span class="badge" id="req-count" style="display:none"></span>
+    </div>
+    <div class="card-list" id="requests-list">
+        <div class="empty">Loading...</div>
+    </div>
+
+    <!-- Friends List -->
+    <div class="section-label">Your Friends</div>
+    <div class="card-list" id="friends-list">
+        <div class="empty">Loading...</div>
+    </div>
+
+</div>
+
+<script>
+    const API = 'http://localhost:3000';
+    const user = JSON.parse(localStorage.getItem('user'));
+
+    if (!user) window.location.href = 'login.html';
+
+    document.getElementById('nav-user').textContent = `@${user.userName}`;
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function timeAgo(dateStr) {
+        const diff = (Date.now() - new Date(dateStr)) / 1000;
+        if (diff < 60) return 'just now';
+        if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+        return `${Math.floor(diff/86400)}d ago`;
+    }
+
+    // ── FRIEND REQUESTS ──────────────────────────────────────
+    async function loadRequests() {
+        const res = await fetch(`${API}/friendreqs/${user.userID}`);
+        const requests = await res.json();
+        const list = document.getElementById('requests-list');
+        const badge = document.getElementById('req-count');
+
+        if (requests.length === 0) {
+            list.innerHTML = '<div class="empty">No pending friend requests.</div>';
+            return;
+        }
+
+        badge.textContent = requests.length;
+        badge.style.display = 'inline';
+
+        list.innerHTML = requests.map(r => `
+            <div class="list-item" id="req-${r.userID}">
+                <div class="user-info">
+                    <div class="user-name">${r.firstName} ${r.lastName}</div>
+                    <div class="user-username">@${r.userName}</div>
+                    <div class="user-meta">Sent ${timeAgo(r.reqTime)}</div>
+                </div>
+                <div class="actions">
+                    <button class="btn-accept" onclick="acceptRequest(${r.userID})">Accept</button>
+                    <button class="btn-reject" onclick="rejectRequest(${r.userID})">Reject</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function acceptRequest(senderID) {
+        const res = await fetch(`${API}/friendreqs/accept`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: senderID, requested: user.userID })
+        });
+
+        if (res.ok) {
+            document.getElementById(`req-${senderID}`).remove();
+            await loadFriends();
+            await loadRequests();
+        }
+    }
+
+    async function rejectRequest(senderID) {
+        const res = await fetch(`${API}/friendreqs/reject`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: senderID, requested: user.userID })
+        });
+
+        if (res.ok) {
+            document.getElementById(`req-${senderID}`).remove();
+            await loadRequests();
+        }
+    }
+
+    // ── FRIENDS LIST ─────────────────────────────────────────
+    async function loadFriends() {
+        const res = await fetch(`${API}/friends/${user.userID}`);
+        const friends = await res.json();
+        const list = document.getElementById('friends-list');
+
+        if (friends.length === 0) {
+            list.innerHTML = '<div class="empty">No friends yet. Search for users on the feed!</div>';
+            return;
+        }
+
+        list.innerHTML = friends.map(f => `
+            <div class="list-item" id="friend-${f.userID}">
+                <div class="user-info">
+                    <div class="user-name">${f.firstName} ${f.lastName}</div>
+                    <div class="user-username">@${f.userName}</div>
+                    <div class="user-meta">Friends since ${timeAgo(f.friendFrom)}</div>
+                </div>
+                <div class="actions">
+                    <button class="btn-unfriend" onclick="unfriend(${f.userID})">Unfriend</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function unfriend(friendID) {
+        if (!confirm('Remove this friend?')) return;
+
+        const res = await fetch(`${API}/friends`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, friendID })
+        });
+
+        if (res.ok) {
+            document.getElementById(`friend-${friendID}`).remove();
+            await loadFriends();
+        }
+    }
+
+    // Init
+    loadRequests();
+    loadFriends();
+</script>
+</body>
+</html>

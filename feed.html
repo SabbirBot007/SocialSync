@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialSync — Feed</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111111;
+            --surface2: #161616;
+            --border: #1e1e1e;
+            --accent: #e8ff47;
+            --text: #f0f0f0;
+            --muted: #555;
+            --error: #ff4d4d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* NAV */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,10,10,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-brand span { color: var(--accent); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+
+        .nav-user {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            padding: 8px 12px;
+        }
+
+        /* LAYOUT */
+        .layout {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* SEARCH */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar input:focus { border-color: var(--accent); }
+        .search-bar input::placeholder { color: var(--muted); }
+
+        .search-bar button {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 20px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-bar button:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* SEARCH RESULTS */
+        .search-results {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-result-item:last-child { border-bottom: none; }
+
+        .search-result-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .search-result-username {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .btn-sm {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-sm.sent { border-color: var(--muted); color: var(--muted); cursor: default; }
+
+        /* COMPOSE */
+        .compose {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .compose textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            padding: 14px 16px;
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            min-height: 90px;
+            transition: border-color 0.2s;
+        }
+
+        .compose textarea:focus { border-color: var(--accent); }
+        .compose textarea::placeholder { color: var(--muted); }
+
+        .compose-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+
+        .btn-post {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 2px;
+            padding: 10px 24px;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-post:hover { opacity: 0.85; }
+        .btn-post:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* POSTS */
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .post-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 16px;
+            animation: fadeUp 0.4s ease forwards;
+            transition: border-color 0.2s;
+        }
+
+        .post-card:hover { border-color: #333; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .post-author {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .post-username {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .post-time {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .post-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .action-btn.liked { border-color: var(--accent); color: var(--accent); background: rgba(232,255,71,0.05); }
+        .action-btn.disliked { border-color: var(--error); color: var(--error); background: rgba(255,77,77,0.05); }
+
+        /* COMMENTS */
+        .comments-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .comments-section.open { display: block; }
+
+        .comment {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comment:last-child { border-bottom: none; }
+
+        .comment-author {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .comment-content {
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        .comment-time {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .comment-form input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .comment-form input:focus { border-color: var(--accent); }
+        .comment-form input::placeholder { color: var(--muted); }
+
+        .comment-form button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 2px;
+            padding: 10px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover { color: var(--error); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">Social<span>Sync</span></div>
+    <div class="nav-links">
+        <span class="nav-user" id="nav-user"></span>
+        <a href="feed.html" class="nav-btn active">Feed</a>
+        <a href="friends.html" class="nav-btn">Friends</a>
+        <a href="profile.html" class="nav-btn">Profile</a>
+        <button class="nav-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="layout">
+
+    <!-- Search -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search users...">
+        <button onclick="searchUsers()">Search</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+
+    <!-- Compose -->
+    <div class="compose">
+        <textarea id="postContent" placeholder="What's on your mind?"></textarea>
+        <div class="compose-footer">
+            <button class="btn-post" onclick="createPost()">Post</button>
+        </div>
+    </div>
+
+    <!-- Feed -->
+    <div class="section-label">Latest Posts</div>
+    <div id="feed"></div>
+
+</div>
+
+<script>
+    const API = 'http://localhost:3000';
+    const user = JSON.parse(localStorage.getItem('user'));
+
+    // Redirect if not logged in
+    if (!user) window.location.href = 'login.html';
+
+    document.getElementById('nav-user').textContent = `@${user.userName}`;
+
+    function logout() {
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+
+    function timeAgo(dateStr) {
+        const diff = (Date.now() - new Date(dateStr)) / 1000;
+        if (diff < 60) return 'just now';
+        if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+        return `${Math.floor(diff/86400)}d ago`;
+    }
+
+    // ── SEARCH ──────────────────────────────────────────────
+    async function searchUsers() {
+        const query = document.getElementById('searchInput').value.trim();
+        if (!query) return;
+
+        const res = await fetch(`${API}/users/search?query=${encodeURIComponent(query)}`);
+        const users = await res.json();
+        const container = document.getElementById('searchResults');
+
+        if (users.length === 0) {
+            container.innerHTML = '<div class="search-result-item"><div class="search-result-name">No users found</div></div>';
+        } else {
+            container.innerHTML = users.map(u => `
+                <div class="search-result-item">
+                    <div>
+                        <div class="search-result-name">${u.firstName} ${u.lastName}</div>
+                        <div class="search-result-username">@${u.userName}</div>
+                    </div>
+                    ${u.userID !== user.userID ? `
+                        <button class="btn-sm" id="freq-${u.userID}" onclick="sendFriendReq(${u.userID})">
+                            + Add Friend
+                        </button>
+                    ` : '<span style="font-family:DM Mono,monospace;font-size:0.75rem;color:var(--muted)">You</span>'}
+                </div>
+            `).join('');
+        }
+
+        container.style.display = 'block';
+    }
+
+    async function sendFriendReq(targetID) {
+        const btn = document.getElementById(`freq-${targetID}`);
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        const res = await fetch(`${API}/friendreqs`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, requested: targetID })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+            btn.textContent = 'Sent ✓';
+            btn.className = 'btn-sm sent';
+        } else {
+            btn.textContent = data.message;
+            btn.className = 'btn-sm sent';
+        }
+    }
+
+    // ── POSTS ────────────────────────────────────────────────
+    async function loadFeed() {
+        const res = await fetch(`${API}/posts`);
+        const posts = await res.json();
+        const feed = document.getElementById('feed');
+
+        if (posts.length === 0) {
+            feed.innerHTML = '<div class="empty">No posts yet. Be the first to post!</div>';
+            return;
+        }
+
+        feed.innerHTML = posts.map(post => `
+            <div class="post-card" id="post-${post.postID}">
+                <div class="post-header">
+                    <div>
+                        <div class="post-author">${post.firstName} ${post.lastName}</div>
+                        <div class="post-username">@${post.userName}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="post-time">${timeAgo(post.postTime)}</span>
+                        ${post.userID === user.userID ? `<button class="delete-btn" onclick="deletePost(${post.postID})">delete</button>` : ''}
+                    </div>
+                </div>
+                <div class="post-content">${post.content}</div>
+                <div class="post-actions">
+                    <button class="action-btn" id="like-${post.postID}" onclick="likePost(${post.postID})">
+                        ↑ <span id="like-count-${post.postID}">${post.likeCount}</span>
+                    </button>
+                    <button class="action-btn" id="dislike-${post.postID}" onclick="dislikePost(${post.postID})">
+                        ↓ <span id="dislike-count-${post.postID}">${post.dislikeCount}</span>
+                    </button>
+                    <button class="action-btn" onclick="toggleComments(${post.postID})">
+                        💬 <span>${post.commentCount}</span>
+                    </button>
+                </div>
+                <div class="comments-section" id="comments-${post.postID}">
+                    <div id="comments-list-${post.postID}"></div>
+                    <div class="comment-form">
+                        <input type="text" id="comment-input-${post.postID}" placeholder="Write a comment...">
+                        <button onclick="addComment(${post.postID})">Send</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function createPost() {
+        const content = document.getElementById('postContent').value.trim();
+        if (!content) return;
+
+        const btn = document.querySelector('.btn-post');
+        btn.disabled = true;
+
+        const res = await fetch(`${API}/posts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, content })
+        });
+
+        if (res.ok) {
+            document.getElementById('postContent').value = '';
+            await loadFeed();
+        }
+
+        btn.disabled = false;
+    }
+
+    async function deletePost(postID) {
+        if (!confirm('Delete this post?')) return;
+        await fetch(`${API}/posts/${postID}`, { method: 'DELETE' });
+        await loadFeed();
+    }
+
+    // ── LIKES / DISLIKES ─────────────────────────────────────
+    async function likePost(postID) {
+        const res = await fetch(`${API}/likes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, postID })
+        });
+
+        const data = await res.json();
+        const likeBtn = document.getElementById(`like-${postID}`);
+        const dislikeBtn = document.getElementById(`dislike-${postID}`);
+
+        if (data.message === 'Post liked successfully') {
+            likeBtn.classList.add('liked');
+            dislikeBtn.classList.remove('disliked');
+            document.getElementById(`like-count-${postID}`).textContent = 
+                parseInt(document.getElementById(`like-count-${postID}`).textContent) + 1;
+        } else {
+            likeBtn.classList.remove('liked');
+            document.getElementById(`like-count-${postID}`).textContent = 
+                parseInt(document.getElementById(`like-count-${postID}`).textContent) - 1;
+        }
+    }
+
+    async function dislikePost(postID) {
+        const res = await fetch(`${API}/dislikes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, postID })
+        });
+
+        const data = await res.json();
+        const likeBtn = document.getElementById(`like-${postID}`);
+        const dislikeBtn = document.getElementById(`dislike-${postID}`);
+
+        if (data.message === 'Post disliked successfully') {
+            dislikeBtn.classList.add('disliked');
+            likeBtn.classList.remove('liked');
+            document.getElementById(`dislike-count-${postID}`).textContent = 
+                parseInt(document.getElementById(`dislike-count-${postID}`).textContent) + 1;
+        } else {
+            dislikeBtn.classList.remove('disliked');
+            document.getElementById(`dislike-count-${postID}`).textContent = 
+                parseInt(document.getElementById(`dislike-count-${postID}`).textContent) - 1;
+        }
+    }
+
+    // ── COMMENTS ─────────────────────────────────────────────
+    async function toggleComments(postID) {
+        const section = document.getElementById(`comments-${postID}`);
+        section.classList.toggle('open');
+        if (section.classList.contains('open')) {
+            await loadComments(postID);
+        }
+    }
+
+    async function loadComments(postID) {
+        const res = await fetch(`${API}/comments/${postID}`);
+        const comments = await res.json();
+        const list = document.getElementById(`comments-list-${postID}`);
+
+        if (comments.length === 0) {
+            list.innerHTML = '<div style="font-family:DM Mono,monospace;font-size:0.75rem;color:var(--muted);padding:8px 0;">No comments yet.</div>';
+            return;
+        }
+
+        list.innerHTML = comments.map(c => `
+            <div class="comment">
+                <div class="comment-author">${c.firstName} ${c.lastName} <span style="color:var(--muted);font-weight:400">@${c.userName}</span></div>
+                <div class="comment-content">${c.content}</div>
+                <div class="comment-time">${timeAgo(c.commentTime)}</div>
+            </div>
+        `).join('');
+    }
+
+    async function addComment(postID) {
+        const input = document.getElementById(`comment-input-${postID}`);
+        const content = input.value.trim();
+        if (!content) return;
+
+        const res = await fetch(`${API}/comments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userID: user.userID, postID, content })
+        });
+
+        if (res.ok) {
+            input.value = '';
+            await loadComments(postID);
+        }
+    }
+
+    // Allow Enter to search
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') searchUsers();
+    });
+
+    // Init
+    loadFeed();
+</script>
+</body>
+</html>
