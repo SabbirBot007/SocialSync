@@ -10,9 +10,9 @@ app.use(express.json());
 // ─── DATABASE CONNECTION ───────────────────────────────────────────────────────
 const db = mysql.createConnection({
     host: 'localhost',
-    user: 'root',     // change this
-    password: '112233', // change this
-    database: 'socialsync'
+    user: 'userName',     // change this
+    password: 'Password', // change this
+    database: 'databaseSchemaName'
 });
 
 db.connect((err) => {
