@@ -1,3 +1,5 @@
+require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
@@ -6,21 +8,35 @@ const bcrypt = require('bcrypt');
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-// ─── DATABASE CONNECTION ───────────────────────────────────────────────────────
-const db = mysql.createConnection({
-    host: 'localhost',
-    user: 'userName',     // change this
-    password: 'Password', // change this
-    database: 'databaseSchemaName'
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
-db.connect((err) => {
+// ─── DATABASE CONNECTION ───────────────────────────────────────────────────────
+const db = mysql.createPool({
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT) || 4000,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME || 'socialsync',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    ssl: process.env.DB_SSL === 'false' ? undefined : {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: true
+    }
+});
+
+db.getConnection((err, connection) => {
     if (err) {
-        console.log('Database connection failed:', err);
+        console.error('Database connection failed:', err);
         return;
     }
-    console.log('Connected to MySQL database!');
+    console.log('Connected to TiDB / MySQL database!');
+    connection.release();
 });
 
 
@@ -113,7 +129,7 @@ app.get('/users/search', (req, res) => {
 app.get('/users/:userID', (req, res) => {
     const { userID } = req.params;
 
-    const sql = `SELECT userID, firstName, lastName, userName, dateOfBirth, address, email, phone 
+    const sql = `SELECT userID, firstName, lastName, userName, dateofbirth AS dateOfBirth, address, email, phone 
                  FROM USERS WHERE userID = ?`;
 
     db.query(sql, [userID], (err, result) => {
@@ -485,6 +501,7 @@ app.delete('/friends', (req, res) => {
 
 
 // ─── START SERVER ──────────────────────────────────────────────────────────────
-app.listen(3000, () => {
-    console.log('Server is running on port 3000');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
